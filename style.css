@@ -957,3 +957,63 @@ main:has(.pantry) {
     height: 36px;
   }
 }
+.upcoming {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+.upcoming section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.upcoming svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--paper);
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.upcoming small {
+  font-size: 10px;
+}
+.upcoming h2 {
+  font-size: 26px;
+  margin: 3px 0;
+}
+.upcoming p {
+  font-size: 14px;
+  margin: 0;
+}
+@media (max-width: 740px) {
+  .upcoming {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    margin-top: 9px;
+  }
+  .upcoming section {
+    padding: 10px 14px;
+    gap: 12px;
+  }
+  .upcoming svg {
+    width: 42px;
+    height: 42px;
+  }
+  .upcoming h2 {
+    font-size: 22px;
+  }
+  .upcoming p {
+    font-size: 13px;
+  }
+}
