@@ -138,11 +138,15 @@ function nutrition(i, loaf, extras) {
   extras.forEach((x) => add(x, grams[x]));
   const [kcal, protein, carbs, fat] = totals.map(Math.round);
   const summary = `≈${kcal} kcal · ${protein}g protein`;
-  const ready =
-    [1, 4, 5, 7].includes(i) ||
-    extras.includes("Boiled egg") ||
-    extras.includes("Aloo");
-  return `<time title="${ready ? "With ingredients prepped" : "Cooking time"}">${recipes[i][2]} min</time> <b title="Per sandwich · ${carbs}g carbs · ${fat}g fat">${summary}</b>`;
+  const prep = [
+    i === 1 && "cooked chicken",
+    extras.includes("Boiled egg") && "hard-boiled eggs",
+    ([5, 7].includes(i) || extras.includes("Aloo")) && "boiled potato",
+  ].filter(Boolean);
+  const timing = prep.length
+    ? "Have ready: " + prep.join(", ")
+    : "Cooking time";
+  return `<time title="${timing}">${recipes[i][2]} min${prep.length ? " with prep" : ""}</time> <b title="Per sandwich · ${carbs}g carbs · ${fat}g fat">${summary}</b>`;
 }
 function render() {
   $("nav").innerHTML = ["Build", "Recipes", "Meal prep", "Keep on hand"]

@@ -245,6 +245,8 @@ aside {
   margin-top: 12px;
 }
 .tile {
+  container-type: inline-size;
+  position: relative;
   padding: 0 0 12px;
   text-align: left;
   border-radius: 16px;
@@ -805,9 +807,7 @@ dialog::backdrop {
   .tile span {
     margin-inline: 8px;
   }
-  .tile span b {
-    display: block;
-  }
+
   .macros {
     clear: both;
     font-size: 12px;
@@ -823,9 +823,12 @@ dialog::backdrop {
     white-space: normal;
   }
 }
-@media (max-width: 520px) {
-  .tile {
-    position: relative;
+@container (max-width: 250px) {
+  .tile span b {
+    display: block;
+  }
+  .tile span b::before {
+    content: none;
   }
   .tile time {
     position: absolute;
@@ -837,7 +840,15 @@ dialog::backdrop {
     color: white;
     font-size: 11px;
   }
+}
+@media (max-width: 520px) {
   .tile img {
     height: clamp(84px, 27vw, 126px);
+  }
+}
+
+@media (min-width: 801px) and (max-width: 940px) {
+  .macros {
+    font-size: 12px;
   }
 }
