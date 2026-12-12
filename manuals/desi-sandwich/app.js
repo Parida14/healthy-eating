@@ -310,59 +310,84 @@ modal.onclose = () => {
   timers.forEach(clearInterval);
   timers.clear();
 };
-const batch = {
-  Chicken:
-    "For two portions, cut 340 g raw boneless breast on a separate board. Wash hands and utensils. Heat 2 tsp oil on medium, add chicken, salt and pepper. Turn for 7–10 minutes, until the thickest pieces reach 74°C (165°F). Divide into two shallow containers and chill promptly. Freeze the later portion if needed. Thaw in the fridge.",
-  Eggs: "Cover 2 eggs with 2.5 cm cold water. Bring to a full boil. Turn off heat, cover for 12 minutes, then chill in ice water for 5 minutes. Dry and refrigerate in shells.",
-  Potatoes:
-    "Boil a small potato in water for 12–20 minutes until a fork slides in easily. Refrigerate promptly if saving for later.",
-  "Green chutney":
-    "Use a jar or blend 1 cup coriander, ½ cup mint, 1 green chilli, ½ tsp cumin, 1 tbsp lemon juice, a pinch of salt and 1–2 tbsp water. Keep chilled or freeze small portions.",
-  "Storage & safety":
-    'Keep the fridge at 4°C or below. Chill perishables within 2 hours, or 1 hour above 32°C. Allow 3–4 days for cooked chicken and prepared egg or chicken fillings, 7 days for hard-boiled eggs. Aim for 2–3 days for chopped vegetables and homemade chutney. Slice juicy vegetables fresh. Freeze sliced bread. Carry sandwiches with ice packs. <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts">Storage chart ↗</a> · <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">Cooking temperatures ↗</a> · <a href="https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety">Handling ↗</a>',
-};
+const batch = [
+  [
+    "Chicken",
+    "2 portions",
+    [
+      "Cut 340 g boneless chicken on a separate board. Wash hands, board and utensils.",
+      "Heat 2 tsp oil over medium heat. Add chicken, salt and pepper.",
+      "Turn for 7–10 minutes. Check the thickest piece reaches 74°C with a food thermometer.",
+      "Divide into two shallow boxes. Refrigerate promptly or freeze one portion.",
+    ],
+  ],
+  [
+    "Eggs",
+    "2 eggs",
+    [
+      "Cover eggs with 2.5 cm of cold water. Bring to a boil.",
+      "Turn off heat, cover and leave for 12 minutes.",
+      "Chill in ice water for 5 minutes. Dry and refrigerate in the shell.",
+    ],
+  ],
+  [
+    "Potatoes",
+    "1 potato",
+    [
+      "Boil a small potato for 12–20 minutes until a fork slides in easily.",
+      "Use now or cut into portions and refrigerate promptly.",
+    ],
+  ],
+  [
+    "Green chutney",
+    "Small batch",
+    [
+      "Blend 1 cup coriander, ½ cup mint, 1 green chilli and ½ tsp cumin.",
+      "Add 1 tbsp lemon juice, a pinch of salt and 1–2 tbsp water. Blend until smooth.",
+      "Refrigerate promptly or freeze small portions. For store-bought chutney, follow the label.",
+    ],
+  ],
+];
+const storage = [
+  ["Cooked chicken", "Shallow airtight box per portion", "3–4 days"],
+  ["Boiled potatoes", "Shallow box with lid", "3–4 days"],
+  ["Hard-boiled eggs", "Lidded box, shells on", "7 days"],
+  ["Egg or chicken filling", "Small airtight box", "3–4 days"],
+  ["Chopped veg", "Separate lidded boxes", "2–3 days*"],
+  ["Fresh chutney", "Clean jar with tight lid", "2–3 days*"],
+];
 function prep() {
-  const portions = {
-    Chicken: "2 portions",
-    Eggs: "2 eggs",
-    Potatoes: "1 potato",
-    "Green chutney": "Small batch",
-  };
   view.innerHTML = `<section class="prep">
-  <h1>Meal prep</h1>
-  <p>Prep what you’ll use. Toast and assemble just before eating.</p>
-  <div class="prep-layout">
+  <div class="line prep-top"><h1>Meal prep</h1><div class="prep-switch">${button("Prep", "panel:prep", true)}${button("Storage", "panel:storage")}</div></div>
+  <div class="prep-layout" data-panel="prep">
   <div class="prep-days">
-  <article>
-    <small>Start the week</small><h2>Sunday</h2>
+  <article><h2>Sunday</h2>
     <dl>
-      <dt>Cook</dt><dd>Make plain chicken or boil potatoes.</dd>
-      <dt>Chop</dt><dd>Dice onion. Wash cucumber and capsicum.</dd>
-      <dt>Store</dt><dd>Label chilled portions. Freeze any chicken for later in the week.</dd>
+      <dt>Cook</dt><dd>Cook chicken or boil potatoes.</dd>
+      <dt>Veg</dt><dd>Dice onion. Wash cucumber and capsicum.</dd>
+      <dt>Store</dt><dd>Freeze chicken for later in the week.</dd>
     </dl>
   </article>
-  <article>
-    <small>Midweek top-up</small><h2>Wednesday</h2>
+  <article><h2>Wednesday</h2>
     <dl>
-      <dt>Cook</dt><dd>Boil eggs or potatoes. Thaw frozen chicken in the fridge.</dd>
-      <dt>Chop</dt><dd>Slice capsicum, dice onion and grate carrot.</dd>
-      <dt>Check</dt><dd>Top up bread, paneer, avocado and dahi.</dd>
+      <dt>Prep</dt><dd>Boil eggs or potatoes. Thaw chicken in the fridge.</dd>
+      <dt>Veg</dt><dd>Slice capsicum, dice onion and grate carrot.</dd>
+      <dt>Check</dt><dd>Restock bread, paneer, avocado and dahi.</dd>
     </dl>
   </article>
-  </div>
   <section class="prep-guide"><h2>Quick guides</h2>
-  ${Object.entries(batch)
-    .map(
-      ([
-        name,
-        body,
-      ]) => `<details name="guides"><summary><strong>${name}</strong><span>${portions[name] || ""}</span></summary>
-  <ul>${body
-    .split(/(?<=\.) (?=[A-Z<])/)
-    .map((line) => `<li>${line}</li>`)
-    .join("")}</ul></details>`,
-    )
-    .join("")}
+  ${batch.map(([name, amount, steps]) => `<details name="guides"><summary><strong>${name}</strong><span>${amount}</span></summary><ol>${steps.map((line) => `<li>${line}</li>`).join("")}</ol></details>`).join("")}
+  </section></div>
+  <section class="storage">
+  <h2>Storage &amp; safety</h2>
+  <p class="chill"><strong>Fridge at 4°C or colder.</strong> Refrigerate within 2 hours, or 1 hour above 32°C. Discard food left out longer.</p>
+  <table aria-label="Refrigerated storage"><thead><tr><th>Food</th><th>Container</th><th>Fridge</th></tr></thead>
+  <tbody>${storage.map((row) => `<tr><th scope="row">${row[0]}</th><td>${row[1]}</td><td>${row[2]}</td></tr>`).join("")}</tbody></table>
+  <p class="note">* Freshness targets for veg and chutney. Slice cucumber and tomato just before eating.</p>
+  <ul><li>Use clean, food-safe containers. Date each portion from the day you cooked it, even if you mix it into a filling later.</li>
+  <li>Freeze extra bread in a freezer bag. Toast from frozen.</li>
+  <li>Pack cold sandwiches in an insulated bag with ice packs.</li></ul>
+  <div class="sources"><a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts">Fridge times ↗</a> · <a href="https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely">Leftovers ↗</a> · <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">Temperatures ↗</a></div>
   </section></div></section>`;
 }
 function pantry() {
@@ -414,6 +439,11 @@ document.onclick = (e) => {
   if (!el) return;
   const [act, x] = el.dataset.act.split(":");
   switch (act) {
+    case "panel":
+      $(".prep-layout").dataset.panel = x;
+      for (const control of document.querySelectorAll(".prep-switch button"))
+        control.setAttribute("aria-pressed", String(control === el));
+      return;
     case "page":
       page = x;
       break;
