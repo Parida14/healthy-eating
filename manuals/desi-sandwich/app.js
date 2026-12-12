@@ -96,7 +96,7 @@ const foods = {
   Turmeric: [312, 10, 67, 3],
   Salt: [0, 0, 0, 0],
 };
-function nutrition(i, loaf, extras, compact = false) {
+function nutrition(i, loaf, extras) {
   const base = recipes[i][0];
   const portions = {
     Egg: 100,
@@ -138,15 +138,17 @@ function nutrition(i, loaf, extras, compact = false) {
   extras.forEach((x) => add(x, grams[x]));
   const [kcal, protein, carbs, fat] = totals.map(Math.round);
   const summary = `≈${kcal} kcal · ${protein}g protein`;
-  return compact
-    ? summary
-    : `<div class="macros"><b>${summary}</b> · ${carbs}g carbs · ${fat}g fat</div>`;
+  const ready =
+    [1, 4, 5, 7].includes(i) ||
+    extras.includes("Boiled egg") ||
+    extras.includes("Aloo");
+  return `<time title="${ready ? "With ingredients prepped" : "Cooking time"}">${recipes[i][2]} min</time> <b title="Per sandwich · ${carbs}g carbs · ${fat}g fat">${summary}</b>`;
 }
 function render() {
   $("nav").innerHTML = ["Build", "Recipes", "Meal prep", "Keep on hand"]
     .map((p) => button(p, "page:" + p, page === p))
     .join("");
-  const [base, name, time] = recipes[id];
+  const [base] = recipes[id];
   if (page === "Build") {
     view.innerHTML = `<div class="builder"><section><div class="line"><h1>Pick a filling</h1>${button("Shuffle ↻", "shuffle")}</div>
 <div class="options bases">${recipes.map(([x], i) => button(x === "Potato" ? "Bombay veg" : x, "base:" + i, id === i)).join("")}</div>
@@ -169,8 +171,7 @@ ${Object.entries(groups)
   )
   .join("")}</section>
 <aside><div class="plate">${sandwich(base)}</div><div class="line"><h2>${title()}</h2>${button(favs.some((f) => f.key === signature()) ? "♥" : "♡", "save", false, "heart")}</div>
-<p>1 sandwich · ~${time} min${[1, 4, 5, 7].includes(id) || items.includes("Boiled egg") || items.includes("Aloo") ? " with prep" : ""}</p>
-${nutrition(id, bread, items)}
+<div class="macros">${nutrition(id, bread, items)}</div>
 <div class="actions">${button("Start cooking →", "cook", false, "primary")}</div></aside></div>`;
     $(".heart").ariaLabel = "Toggle favourite";
   } else if (page === "Recipes") {
@@ -181,7 +182,7 @@ ${nutrition(id, bread, items)}
       loaf = "Whole wheat",
       extras = recipes[i][3].split("|"),
     ) =>
-      `<button class="tile" data-act="${act}">${sandwich(recipes[i][0])}<strong>${label}</strong><span><time>${recipes[i][2]} min</time> <b>${nutrition(i, loaf, extras, true)}</b></span></button>`;
+      `<button class="tile" data-act="${act}">${sandwich(recipes[i][0])}<strong>${label}</strong><span>${nutrition(i, loaf, extras)}</span></button>`;
     view.innerHTML =
       "<h1>Recipes</h1>" +
       (favs.length

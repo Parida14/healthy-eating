@@ -788,12 +788,12 @@ dialog::backdrop {
   font-weight: 600;
   white-space: nowrap;
 }
-aside p {
-  font-size: 13px;
-  margin: 0 0 3px;
+
+.macros b::before {
+  content: "· ";
 }
 .macros {
-  clear: both;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.35;
@@ -809,6 +809,7 @@ aside p {
     display: block;
   }
   .macros {
+    clear: both;
     font-size: 12px;
   }
 }
