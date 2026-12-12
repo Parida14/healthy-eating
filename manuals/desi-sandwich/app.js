@@ -47,12 +47,11 @@ let id = 2,
   bread = "Whole wheat",
   items = defaults(),
   page = "Build",
-  step = 0,
   day = "Sunday",
   favs = read("saved", []),
   list = read("list", {}),
-  tasks = read("tasks", {}),
-  timer;
+  tasks = read("tasks", {});
+const timers = new Set();
 function defaults() {
   return recipes[id][3].split("|");
 }
@@ -84,15 +83,16 @@ ${Object.entries(groups)
   .map(
     ([k, options]) =>
       `<div class="group"><strong>${k}</strong><div class="options">${options
-        .filter((x) => x !== base && !(base === "Potato" && x === "Aloo"))
-        .sort((a, b) => defaults().includes(b) - defaults().includes(a))
-        .map((x) =>
-          button(
+        .map((x) => {
+          const included = x === base || (base === "Potato" && x === "Aloo");
+          if (included)
+            return `<button disabled aria-pressed="true" title="Already included as the filling">${x}</button>`;
+          return button(
             x,
             (k === "Bread" ? "bread:" : "item:") + x,
             bread === x || items.includes(x),
-          ),
-        )
+          );
+        })
         .join("")}</div></div>`,
   )
   .join("")}</section>
@@ -165,15 +165,12 @@ function guide() {
   ][id];
   const steps = [],
     push = (...a) => steps.push(a);
-  push(
-    "Gather for one",
-    [
-      `2 slices of ${bread.toLowerCase()} bread`,
-      main,
-      ...(hot ? ["1 tsp oil"] : []),
-      ...items.map((x) => qty[x]),
-    ].join(" • "),
-  );
+  const ingredients = [
+    `2 slices of ${bread.toLowerCase()} bread`,
+    main,
+    ...(hot ? ["1 tsp oil"] : []),
+    ...items.map((x) => qty[x]),
+  ];
   if (id === 1)
     push(
       "Check the chicken",
@@ -302,33 +299,22 @@ function guide() {
       "Close, press lightly and eat fresh.",
     ].join(" "),
   );
-  return steps;
+  return { ingredients, steps };
 }
 function cook() {
-  clearInterval(timer);
-  const steps = guide(),
-    last = step === steps.length - 1;
-  modal.innerHTML = `<div class="line"><small>${step < 0 ? "Full recipe" : "Step " + (step + 1) + " of " + steps.length}</small>${button("Close ×", "close")}</div><h2 id="dish">${title()}</h2>
-${steps
-  .map(
-    ([name, body, seconds], i) =>
-      `<section class="${step === i || step < 0 ? "" : "hide"}"><h3>${name}</h3>${
-        i === 0
-          ? "<ul>" +
-            body
-              .split(" • ")
-              .map((x) => "<li>" + x + "</li>")
-              .join("") +
-            "</ul>"
-          : "<p>" + body + "</p>"
-      }${seconds && step === i ? button("Start " + seconds / 60 + " min timer", "time:" + seconds) : ""}</section>`,
-  )
-  .join("")}
-<div class="actions">${step > 0 ? button("Back", "back") : ""}${button(step < 0 ? "Steps" : "Full recipe", "full")}${button("Print", "print")}${step >= 0 ? button(last ? "Done" : "Next →", last ? "close" : "next", false, "primary") : ""}</div>`;
-  if (!modal.open) modal.showModal();
+  const { ingredients, steps } = guide();
+  modal.innerHTML = `<div class="line cook-head"><div><small>1 sandwich</small><h2 id="dish">${title()}</h2></div>
+  <div class="actions">${button("Print", "print")}${button("Close ×", "close")}</div></div>
+  <div class="recipe-flow">
+  <section class="ingredients"><h3>Ingredients</h3><ul>${ingredients.map((x) => `<li>${x}</li>`).join("")}</ul></section>
+  <section><h3>Method</h3><ol>${steps.map(([name, body, seconds]) => `<li><div class="line"><strong>${name}</strong>${seconds ? button("Start " + seconds / 60 + " min timer", "time:" + seconds) : ""}</div><p>${body}</p></li>`).join("")}</ol></section></div>`;
+  modal.showModal();
   modal.scrollTop = 0;
 }
-modal.onclose = () => clearInterval(timer);
+modal.onclose = () => {
+  timers.forEach(clearInterval);
+  timers.clear();
+};
 const batch = {
   Chicken:
     "For two portions, cut 340 g raw boneless breast on a separate board. Wash hands and utensils. Heat 2 tsp oil on medium, add chicken, salt and pepper. Turn for 7–10 minutes, until the thickest pieces reach 74°C (165°F). Divide into two shallow containers and chill promptly. Freeze the later portion if needed. Thaw in the fridge.",
@@ -452,16 +438,6 @@ document.onclick = (e) => {
       return;
     }
     case "cook":
-      step = 0;
-      return cook();
-    case "next":
-      step++;
-      return cook();
-    case "back":
-      step--;
-      return cook();
-    case "full":
-      step = step < 0 ? 0 : -1;
       return cook();
     case "close":
       return modal.close();
@@ -476,9 +452,13 @@ document.onclick = (e) => {
           t > 0
             ? Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")
             : "Time’s up!";
-        if (t <= 0) clearInterval(timer);
+        if (t <= 0) {
+          clearInterval(timer);
+          timers.delete(timer);
+        }
       }
-      timer = setInterval(tick, 250);
+      const timer = setInterval(tick, 250);
+      timers.add(timer);
       tick();
       return;
     }

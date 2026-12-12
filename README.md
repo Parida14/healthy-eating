@@ -2,7 +2,7 @@
 
 Open index.html in a browser. No build, server or account is required.
 
-Choose a filling, change the suggested ingredients and select Start cooking. Use Full recipe to see all steps together. Print includes every step. Timers run while the current step stays open. The heart saves a combination under Recipes. Add several sandwiches to Groceries to create one checklist of ingredients without duplicate names. Quantities are shown per sandwich in the cooking guide.
+Choose a filling, change the suggested ingredients and select Start cooking. The full ingredient list and numbered instructions open together. Print includes every step. Each timer runs independently until you close the recipe. The heart saves a combination under Recipes. Add several sandwiches to Groceries to create one checklist of ingredients without duplicate names. Quantities are shown per sandwich in the cooking guide.
 
 Favourites, checklist progress and theme stay in this browser when local storage is available. Moving the folder or clearing browser data may reset them.
 
