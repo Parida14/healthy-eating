@@ -47,10 +47,7 @@ let id = 2,
   bread = "Whole wheat",
   items = defaults(),
   page = "Build",
-  day = "Sunday",
-  favs = read("saved", []),
-  list = read("list", {}),
-  tasks = read("tasks", {});
+  favs = read("saved", []);
 const timers = new Set();
 function defaults() {
   return recipes[id][3].split("|");
@@ -71,7 +68,7 @@ function button(label, action, active = false, cls = "") {
   return `<button data-act="${action}" class="${cls}" ${active ? 'aria-pressed="true"' : ""}>${label}</button>`;
 }
 function render() {
-  $("nav").innerHTML = ["Build", "Recipes", "Meal prep", "Groceries"]
+  $("nav").innerHTML = ["Build", "Recipes", "Meal prep", "Keep on hand"]
     .map((p) => button(p, "page:" + p, page === p))
     .join("");
   const [base, name, time] = recipes[id];
@@ -96,31 +93,29 @@ ${Object.entries(groups)
         .join("")}</div></div>`,
   )
   .join("")}</section>
-<aside><div class="plate">${sandwich(base, items, bread)}</div><div class="line"><h2>${title()}</h2>${button(favs.some((f) => f.key === signature()) ? "♥" : "♡", "save", false, "heart")}</div>
+<aside><div class="plate">${sandwich(base)}</div><div class="line"><h2>${title()}</h2>${button(favs.some((f) => f.key === signature()) ? "♥" : "♡", "save", false, "heart")}</div>
 <p>1 sandwich · ~${time} min${[1, 4, 5, 7].includes(id) || items.includes("Boiled egg") || items.includes("Aloo") ? " with prep" : ""}</p>
-<div class="actions">${button("Start cooking →", "cook", false, "primary")}${button("＋ Groceries", "add")}</div><div role="status"></div></aside></div>`;
+<div class="actions">${button("Start cooking →", "cook", false, "primary")}</div></aside></div>`;
     $(".heart").ariaLabel = "Toggle favourite";
   } else if (page === "Recipes") {
-    const card = ([i, b, a], act, label) =>
-      `<button class="tile" data-act="${act}">${sandwich(recipes[i][0], a, b)}<strong>${label}</strong><span>${recipes[i][2]} min · Customize →</span></button>`;
+    const card = (i, act, label) =>
+      `<button class="tile" data-act="${act}">${sandwich(recipes[i][0])}<strong>${label}</strong><span>${recipes[i][2]} min · Customize →</span></button>`;
     view.innerHTML =
       "<h1>Recipes</h1>" +
       (favs.length
         ? '<h3>Favourites</h3><div class="grid">' +
           favs
-            .map((f, i) => card(f.data, "fav:" + i, f.name + " · " + f.data[1]))
+            .map((f, i) =>
+              card(f.data[0], "fav:" + i, f.name + " · " + f.data[1]),
+            )
             .join("") +
           "</div><h3>All eight</h3>"
         : "") +
       '<div class="grid">' +
-      recipes
-        .map(([x, n, t, s], i) =>
-          card([i, "Whole wheat", s.split("|")], "base:" + i, n),
-        )
-        .join("") +
+      recipes.map(([, n], i) => card(i, "base:" + i, n)).join("") +
       "</div>";
   } else if (page === "Meal prep") prep();
-  else checklist();
+  else pantry();
 }
 const has = (x) => items.includes(x);
 function guide() {
@@ -326,60 +321,94 @@ const batch = {
   "Storage & safety":
     'Keep the fridge at 4°C or below. Chill perishables within 2 hours, or 1 hour above 32°C. Allow 3–4 days for cooked chicken and prepared egg or chicken fillings, 7 days for hard-boiled eggs. Aim for 2–3 days for chopped vegetables and homemade chutney. Slice juicy vegetables fresh. Freeze sliced bread. Carry sandwiches with ice packs. <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts">Storage chart ↗</a> · <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">Cooking temperatures ↗</a> · <a href="https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety">Handling ↗</a>',
 };
-function checks(data, keys, prefix = "") {
-  return (
-    `<progress value="${keys.filter((k) => data[prefix + k]).length}" max="${keys.length}"></progress>` +
-    keys
-      .map(
-        (k) =>
-          `<label><input type="checkbox" data-key="${prefix + k}" ${data[prefix + k] ? "checked" : ""}><span>${k}</span></label>`,
-      )
-      .join("")
-  );
-}
 function prep() {
-  const keys =
-    day === "Sunday"
-      ? [
-          "Check bread, eggs, chana and dahi",
-          "Cook chicken or boil potatoes as needed",
-          "Chop onion and wash vegetables",
-          "Check chutney and date chilled portions",
-        ]
-      : [
-          "Restock bread, paneer, avocado and dahi",
-          "Cook fresh chicken or thaw in the fridge",
-          "Boil eggs or potatoes if needed",
-          "Slice capsicum, chop onion and grate carrot",
-        ];
-  view.innerHTML = `<div class="builder"><section><h1>Meal prep</h1><p>Prep only what you’ll use. Assemble fresh.</p>${["Sunday", "Wednesday"].map((d) => button(d, "day:" + d, d === day)).join("")}${checks(tasks, keys, day)}${button("Reset this day", "reset")}</section><section><h2>Batch basics</h2>${Object.entries(
-    batch,
-  )
+  const portions = {
+    Chicken: "2 portions",
+    Eggs: "2 eggs",
+    Potatoes: "1 potato",
+    "Green chutney": "Small batch",
+  };
+  view.innerHTML = `<section class="prep">
+  <h1>Meal prep</h1>
+  <p>Prep what you’ll use. Toast and assemble just before eating.</p>
+  <div class="prep-layout">
+  <div class="prep-days">
+  <article>
+    <small>Start the week</small><h2>Sunday</h2>
+    <dl>
+      <dt>Cook</dt><dd>Make plain chicken or boil potatoes.</dd>
+      <dt>Chop</dt><dd>Dice onion. Wash cucumber and capsicum.</dd>
+      <dt>Store</dt><dd>Label chilled portions. Freeze any chicken for later in the week.</dd>
+    </dl>
+  </article>
+  <article>
+    <small>Midweek top-up</small><h2>Wednesday</h2>
+    <dl>
+      <dt>Cook</dt><dd>Boil eggs or potatoes. Thaw frozen chicken in the fridge.</dd>
+      <dt>Chop</dt><dd>Slice capsicum, dice onion and grate carrot.</dd>
+      <dt>Check</dt><dd>Top up bread, paneer, avocado and dahi.</dd>
+    </dl>
+  </article>
+  </div>
+  <section class="prep-guide"><h2>Quick guides</h2>
+  ${Object.entries(batch)
     .map(
-      ([k, v]) =>
-        "<details><summary>" + k + "</summary><p>" + v + "</p></details>",
+      ([
+        name,
+        body,
+      ]) => `<details name="guides"><summary><strong>${name}</strong><span>${portions[name] || ""}</span></summary>
+  <ul>${body
+    .split(/(?<=\.) (?=[A-Z<])/)
+    .map((line) => `<li>${line}</li>`)
+    .join("")}</ul></details>`,
     )
-    .join("")}</section></div>`;
+    .join("")}
+  </section></div></section>`;
 }
-function checklist() {
-  view.innerHTML =
-    '<section class="narrow"><h1>Groceries</h1><p>Combined shopping list · saved on this device</p>' +
-    (Object.keys(list).length
-      ? checks(list, Object.keys(list)) +
-        button("Reset checks", "reset") +
-        button("Clear list", "clear")
-      : "<p>Choose a sandwich and tap “＋ Groceries” to add its ingredients.</p>") +
-    button("Build a sandwich", "page:Build", false, "primary") +
-    "</section>";
+function pantry() {
+  const staples = [
+    [
+      "Bread & fillings",
+      [
+        ["Bread", "1 loaf, any kind"],
+        ["Eggs", "2"],
+        ["Paneer", "100 g"],
+        ["Canned chana", "1 can"],
+        ["Thick plain dahi", "250 g"],
+        ["Chicken breast", "170 g raw, frozen"],
+      ],
+    ],
+    [
+      "Fresh produce",
+      [
+        ["Onions", "2 small"],
+        ["Potatoes", "2 small"],
+        ["Cucumber & tomato", "1 each"],
+        ["Capsicum & carrot", "1 each"],
+        ["Lemon", "1"],
+        ["Green chillies", "2–3"],
+      ],
+    ],
+    [
+      "Spices & spreads",
+      [
+        ["Green chutney", "1 small jar"],
+        ["Chaat masala", ""],
+        ["Tandoori masala", ""],
+        ["Roasted jeera", ""],
+        ["Turmeric & black pepper", ""],
+        ["Salt & cooking oil", ""],
+      ],
+    ],
+  ];
+  view.innerHTML = `<section class="pantry">
+    <h1>Keep on hand</h1>
+    <p>These staples cover <strong>7 of 8 recipes</strong>. Quantities are enough to make each of those seven once.</p>
+    <div class="stock">${staples.map(([heading, rows]) => `<article><h2>${heading}</h2><dl>${rows.map(([item, amount]) => `<div><dt>${item}</dt><dd>${amount}</dd></div>`).join("")}</dl></article>`).join("")}</div>
+    <div class="bonus"><img src="${imageRoot}avocado.webp" alt="" width="82" height="66" loading="lazy"><div><strong>Want all eight?</strong><p>Add one ripe avocado for avocado egg chaat.</p></div>${button("View recipe →", "base:4")}</div>
+    <p class="hint">Whole wheat, multigrain or sourdough all work. For homemade chutney, add fresh coriander and mint.</p>
+  </section>`;
 }
-document.onchange = (e) => {
-  if (!e.target.dataset.key) return;
-  const shop = page === "Groceries",
-    data = shop ? list : tasks;
-  data[e.target.dataset.key] = e.target.checked;
-  save(shop ? "list" : "tasks", data);
-  $("progress").value = document.querySelectorAll("input:checked").length;
-};
 document.onclick = (e) => {
   const el = e.target.closest("[data-act]");
   if (!el) return;
@@ -414,29 +443,6 @@ document.onclick = (e) => {
       [id, bread, items] = favs[x].data;
       page = "Build";
       break;
-    case "add": {
-      const names = {
-        Egg: "Eggs",
-        "Boiled egg": "Eggs",
-        Potato: "Potatoes",
-        Aloo: "Potatoes",
-        Chana: "Canned chickpeas",
-        Chicken: "Chicken breast",
-        Dahi: "Thick Greek yogurt",
-        Chutney: "Green chutney",
-        Jeera: "Roasted cumin",
-      };
-      for (let k of [
-        bread + " bread",
-        recipes[id][0],
-        ...items,
-        ...([0, 2].includes(id) ? ["Oil"] : []),
-      ])
-        list[names[k] || k] ??= false;
-      save("list", list);
-      $("[role=status]").textContent = "Added to groceries ✓";
-      return;
-    }
     case "cook":
       return cook();
     case "close":
@@ -462,24 +468,6 @@ document.onclick = (e) => {
       tick();
       return;
     }
-    case "day":
-      day = x;
-      break;
-    case "clear":
-      if (confirm("Remove all groceries?")) {
-        list = {};
-        save("list", list);
-      }
-      break;
-    case "reset":
-      if (page === "Groceries") {
-        for (let k in list) list[k] = false;
-        save("list", list);
-      } else {
-        for (let k in tasks) if (k.startsWith(day)) tasks[k] = false;
-        save("tasks", tasks);
-      }
-      break;
   }
   render();
   if (["page", "fav", "base"].includes(act)) window.scrollTo(0, 0);

@@ -172,21 +172,22 @@ dialog,
 .cover .primary {
   padding: 15px 24px;
 }
-#art,
-.plate,
-.tile svg {
-  background:
-    radial-gradient(circle at 50% 49%, #ffebae 0 43%, transparent 43.3%),
-    var(--gold);
-}
 #art {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 6%;
+  align-self: stretch;
+  position: relative;
+  width: 100%;
 }
-svg {
+#art img {
+  position: absolute;
+  height: 100%;
+}
+img {
   display: block;
+  object-fit: cover;
+}
+#art img,
+.plate img,
+.tile img {
   width: 100%;
 }
 aside {
@@ -197,7 +198,7 @@ aside {
 .plate {
   margin: -20px -20px 18px;
 }
-.plate svg {
+.plate img {
   height: clamp(200px, 35vh, 340px);
 }
 .options {
@@ -248,7 +249,7 @@ aside {
   text-align: left;
   border-radius: 16px;
 }
-.tile svg {
+.tile img {
   height: clamp(100px, 18vh, 170px);
 }
 .tile strong,
@@ -389,11 +390,192 @@ dialog::backdrop {
     break-inside: avoid;
   }
 }
-.narrow {
-  max-width: 600px;
-  margin: auto;
+
+.stock {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
 }
-label,
+.stock article,
+.bonus {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+}
+.stock h2 {
+  font-size: 25px;
+}
+.stock dl {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.stock dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  gap: 8px;
+}
+.stock dl div + div {
+  border-top: 1px solid var(--line);
+}
+.stock dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+  font-size: 13px;
+}
+.bonus {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 12px;
+}
+.bonus img {
+  border-radius: 12px;
+}
+.bonus p {
+  margin: 0;
+  font-size: 14px;
+}
+.bonus button {
+  margin-left: auto;
+}
+@media (max-width: 920px) {
+  .stock {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .stock article {
+    padding: 14px;
+  }
+  .stock dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+  }
+  .stock dl div {
+    display: block;
+    padding: 0;
+  }
+  .stock dd {
+    text-align: left;
+  }
+  .stock dl div + div {
+    border: 0;
+  }
+  .stock h2 {
+    font-size: 21px;
+  }
+  .bonus {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bonus div {
+    flex: 1;
+    min-width: 145px;
+  }
+  .bonus button {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  nav button {
+    padding-inline: 4px !important;
+    font-size: 11px !important;
+  }
+}
+.prep-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 4%;
+  align-items: start;
+}
+.prep-days {
+  display: grid;
+  gap: 14px;
+}
+.prep article,
+.prep-guide {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.prep h2 {
+  font-size: 28px;
+  margin: 4px 0 14px;
+}
+.prep dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 16px;
+  margin: 0;
+  font-size: 15px;
+}
+.prep dd {
+  margin: 0;
+  color: var(--muted);
+}
+.prep dt {
+  font-weight: 600;
+}
+.prep summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.prep summary::-webkit-details-marker {
+  display: none;
+}
+.prep summary span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.prep details:last-child summary {
+  border: 0;
+}
+.prep ul {
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--muted);
+  margin: 10px 0;
+}
+.prep li + li {
+  margin-top: 6px;
+}
+.prep li::marker {
+  color: var(--orange);
+}
+@media (max-width: 800px) {
+  .prep-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .prep article,
+  .prep-guide {
+    padding: 14px 16px;
+  }
+  .prep dl {
+    font-size: 14px;
+    gap: 5px 10px;
+  }
+  .prep h2 {
+    font-size: 24px;
+    margin: 2px 0 10px;
+  }
+  .prep summary {
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .prep > p {
+    margin: 8px 0 14px;
+    font-size: 14px;
+  }
+}
 summary {
   display: block;
   padding: 13px 0;
@@ -402,32 +584,10 @@ summary {
 }
 summary:after {
   content: "＋";
-  float: right;
+  color: var(--orange);
 }
 details[open] summary:after {
   content: "−";
-}
-input,
-progress {
-  accent-color: var(--green);
-}
-input {
-  width: 19px;
-  height: 19px;
-  vertical-align: middle;
-  margin-right: 12px;
-}
-input:checked + span {
-  text-decoration: line-through;
-  color: var(--muted);
-}
-progress {
-  width: 100%;
-  display: block;
-  margin: 18px 0 0;
-}
-label:last-of-type {
-  margin-bottom: 20px;
 }
 details a {
   text-decoration: underline;
@@ -458,7 +618,7 @@ details a {
     align-items: stretch;
     gap: 14px;
   }
-  #art svg {
+  #art {
     height: 210px;
   }
   aside {
@@ -467,12 +627,13 @@ details a {
     border-radius: 16px;
   }
   .plate {
+    overflow: hidden;
     float: left;
     width: 88px;
     margin: 0 10px 8px 0;
     border-radius: 10px;
   }
-  .plate svg {
+  .plate img {
     height: 74px;
   }
   aside h2 {
@@ -519,7 +680,7 @@ details a {
   body:has(dialog[open]) > main,
   button,
   nav,
-  svg {
+  img {
     display: none !important;
   }
   dialog[open] {

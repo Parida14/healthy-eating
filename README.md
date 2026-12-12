@@ -2,9 +2,11 @@
 
 Open index.html in a browser. No build, server or account is required.
 
-Choose a filling, change the suggested ingredients and select Start cooking. The full ingredient list and numbered instructions open together. Print includes every step. Each timer runs independently until you close the recipe. The heart saves a combination under Recipes. Add several sandwiches to Groceries to create one checklist of ingredients without duplicate names. Quantities are shown per sandwich in the cooking guide.
+Choose a filling, change the suggested ingredients and select Start cooking. The full ingredient list and numbered instructions open together. Print includes every step. Each timer runs independently until you close the recipe. The heart saves a combination under Recipes.
 
-Favourites, checklist progress and theme stay in this browser when local storage is available. Moving the folder or clearing browser data may reset them.
+Meal prep contains two short prep guides and expandable batch methods. Keep on hand lists the ingredients for seven sandwiches plus the extra ingredient for the eighth. The WebP photos show the standard fillings. Custom selections update the recipe and quantities.
+
+Favourites and theme stay in this browser when local storage is available. Moving the folder or clearing browser data may reset them.
 
 ## Adding a manual
 
