@@ -67,6 +67,81 @@ function title() {
 function button(label, action, active = false, cls = "") {
   return `<button data-act="${action}" class="${cls}" ${active ? 'aria-pressed="true"' : ""}>${label}</button>`;
 }
+// Estimated kcal, protein, carbs and fat per 100 g. See README for assumptions.
+const foods = {
+  "Whole wheat": [252, 12.5, 42.7, 3.5],
+  Multigrain: [265, 13.4, 43.3, 4.2],
+  Sourdough: [272, 10.8, 51.9, 2.4],
+  Egg: [143, 12.6, 0.7, 9.5],
+  "Boiled egg": [155, 12.6, 1.1, 10.6],
+  Chicken: [165, 31, 0, 3.6],
+  Paneer: [314, 20, 4.5, 25],
+  Chana: [139, 7, 22.5, 2.8],
+  Avocado: [160, 2, 8.5, 14.7],
+  Aloo: [87, 1.9, 20.1, 0.1],
+  Dahi: [73, 9.95, 3.94, 1.92],
+  Onion: [40, 1.1, 9.3, 0.1],
+  Cucumber: [15, 0.7, 3.6, 0.1],
+  Capsicum: [20, 0.9, 4.6, 0.2],
+  Tomato: [18, 0.9, 3.9, 0.2],
+  Carrot: [41, 0.9, 9.6, 0.2],
+  Chutney: [40, 2, 7, 1],
+  Oil: [884, 0, 0, 100],
+  Lemon: [22, 0.4, 6.9, 0.2],
+  Chilli: [40, 2, 9, 0.2],
+  "Chaat masala": [200, 7, 35, 4],
+  "Tandoori masala": [280, 10, 45, 7],
+  Jeera: [375, 18, 44, 22],
+  Pepper: [251, 10, 64, 3],
+  Turmeric: [312, 10, 67, 3],
+  Salt: [0, 0, 0, 0],
+};
+function nutrition(i, loaf, extras, compact = false) {
+  const base = recipes[i][0];
+  const portions = {
+    Egg: 100,
+    Chicken: 115,
+    Paneer: 100,
+    Chana: 82,
+    Avocado: 75,
+    Potato: 60,
+    Dahi: 120,
+    Aloo: 120,
+  };
+  const grams = {
+    Onion: i === 6 ? 10 : 20,
+    Cucumber: 28,
+    Capsicum: i === 6 ? 18 : 30,
+    Tomato: 40,
+    Carrot: 15,
+    Chutney: 15,
+    Dahi: i === 3 ? 60 : i === 2 ? 15 : 30,
+    Avocado: 37.5,
+    "Chaat masala": i === 3 ? 2 : 1,
+    "Tandoori masala": 2,
+    Jeera: 0.5,
+    Lemon: 5,
+    Pepper: i === 0 ? 0.6 : 0.2,
+    Chilli: 3,
+    Turmeric: 0.75,
+    Salt: 0,
+    Aloo: 60,
+    "Boiled egg": i === 4 ? 100 : 50,
+  };
+  const totals = [0, 0, 0, 0];
+  function add(key, weight) {
+    foods[key].forEach((v, j) => (totals[j] += (v * weight) / 100));
+  }
+  add(loaf, 64);
+  add(base === "Potato" ? "Aloo" : base, portions[base]);
+  if (["Egg", "Chicken", "Paneer"].includes(base)) add("Oil", 4.5);
+  extras.forEach((x) => add(x, grams[x]));
+  const [kcal, protein, carbs, fat] = totals.map(Math.round);
+  const summary = `≈${kcal} kcal · ${protein}g protein`;
+  return compact
+    ? summary
+    : `<div class="macros"><b>${summary}</b> · ${carbs}g carbs · ${fat}g fat</div>`;
+}
 function render() {
   $("nav").innerHTML = ["Build", "Recipes", "Meal prep", "Keep on hand"]
     .map((p) => button(p, "page:" + p, page === p))
@@ -95,18 +170,31 @@ ${Object.entries(groups)
   .join("")}</section>
 <aside><div class="plate">${sandwich(base)}</div><div class="line"><h2>${title()}</h2>${button(favs.some((f) => f.key === signature()) ? "♥" : "♡", "save", false, "heart")}</div>
 <p>1 sandwich · ~${time} min${[1, 4, 5, 7].includes(id) || items.includes("Boiled egg") || items.includes("Aloo") ? " with prep" : ""}</p>
+${nutrition(id, bread, items)}
 <div class="actions">${button("Start cooking →", "cook", false, "primary")}</div></aside></div>`;
     $(".heart").ariaLabel = "Toggle favourite";
   } else if (page === "Recipes") {
-    const card = (i, act, label) =>
-      `<button class="tile" data-act="${act}">${sandwich(recipes[i][0])}<strong>${label}</strong><span>${recipes[i][2]} min · Customize →</span></button>`;
+    const card = (
+      i,
+      act,
+      label,
+      loaf = "Whole wheat",
+      extras = recipes[i][3].split("|"),
+    ) =>
+      `<button class="tile" data-act="${act}">${sandwich(recipes[i][0])}<strong>${label}</strong><span><time>${recipes[i][2]} min</time> <b>${nutrition(i, loaf, extras, true)}</b></span></button>`;
     view.innerHTML =
       "<h1>Recipes</h1>" +
       (favs.length
         ? '<h3>Favourites</h3><div class="grid">' +
           favs
             .map((f, i) =>
-              card(f.data[0], "fav:" + i, f.name + " · " + f.data[1]),
+              card(
+                f.data[0],
+                "fav:" + i,
+                f.name + " · " + f.data[1],
+                f.data[1],
+                f.data[2],
+              ),
             )
             .join("") +
           "</div><h3>All eight</h3>"

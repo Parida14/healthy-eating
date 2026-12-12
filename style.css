@@ -777,3 +777,66 @@ dialog::backdrop {
     background: white !important;
   }
 }
+.tile span {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.tile span b,
+.macros b {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+aside p {
+  font-size: 13px;
+  margin: 0 0 3px;
+}
+.macros {
+  clear: both;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 520px) {
+  .tile strong,
+  .tile span {
+    margin-inline: 8px;
+  }
+  .tile span b {
+    display: block;
+  }
+  .macros {
+    font-size: 12px;
+  }
+}
+@media (min-width: 521px) {
+  .tile span b::before {
+    content: "· ";
+  }
+}
+@media (max-width: 360px) {
+  .tile span b {
+    white-space: normal;
+  }
+}
+@media (max-width: 520px) {
+  .tile {
+    position: relative;
+  }
+  .tile time {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: #15251fd9;
+    color: white;
+    font-size: 11px;
+  }
+  .tile img {
+    height: clamp(84px, 27vw, 126px);
+  }
+}
